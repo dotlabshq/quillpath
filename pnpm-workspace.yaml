@@ -5,3 +5,10 @@ packages:
 # Transitive versions with known advisories (security review M7), until the parents move.
 overrides:
   "postcss@<8.5.33": "8.5.33"
+  # Dependabot alerts on the public repository, 2026-12-11. ws: via @libsql/client (runtime).
+  # cross-spawn: via @modelcontextprotocol/sdk and eslint. minimatch: via eslint. esbuild 0.18:
+  # via drizzle-kit's @esbuild-kit loader (development only). zod 3 waits for baseworks.
+  "ws@>=8.0.0 <8.23.0": "^8.23.0"
+  "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1"
+  "minimatch@>=7.0.0 <11.0.8": "^11.0.10"
+  "@esbuild-kit/core-utils>esbuild": "^0.25.12"
