@@ -13,3 +13,5 @@ next-env.d.ts
 
 # Local Claude Code settings and preview configs (per machine)
 .claude/
+# Written by next dev (Next 16) on every run
+apps/app/AGENTS.md
