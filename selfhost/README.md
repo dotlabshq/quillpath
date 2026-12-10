@@ -1,14 +1,13 @@
 # Self-hosting quillpath
 
-The whole stack from the published images, behind one gateway: quillpath's website, app and api,
-and the realm they sign in through (auth, org, iam, customers, foldbase). The public guide
-is the website's `/docs/self-hosting` (copy in `apps/web/lib/site/en.ts`); keep the two in
-step.
+The whole stack from the published images, behind one gateway: quillpath's app and api,
+and the realm they sign in through (auth, org, iam, customers, foldbase). `/` redirects to the
+app. The same guide is at [quillpath.app/docs/self-hosting](https://quillpath.app/docs/self-hosting).
 
 ```
 ./secrets.sh                  # .env from .env.example, with fresh secrets (once)
 docker compose up -d --wait
-open http://localhost:8080    # the website; the app is at /app
+open http://localhost:8080    # opens the app at /app
 ```
 
 Sign in as `admin` with `AUTH_DEV_PASSWORD` from `.env`, create the organization, and the
@@ -40,8 +39,8 @@ The api's log warns at start while a public address still runs any development d
   signs in one account. A team needs an OIDC provider (`AUTH_DEV_MODE=0` and the `OIDC_*`
   settings); the hosted service signs in this way, but it has not been run from this compose
   file.
-- **Versions:** keep `QUILLPATH_WEB_VERSION`, `QUILLPATH_APP_VERSION` and
-  `QUILLPATH_API_VERSION` on the same release; upgrading is changing all three.
+- **Versions:** keep `QUILLPATH_APP_VERSION` and `QUILLPATH_API_VERSION` on the same release;
+  upgrading is changing both.
 - **Data:** the api's SQLite file is `/home/node/quillpath.db` in the `api-data` volume,
   mounted on the image user's home, which `node` owns (a new subfolder such as
   `/home/node/data` would be root's, and the api could not open its database); foldbase

@@ -1,7 +1,7 @@
 # apps/app
 
-The app, served under `/app` by its own Next server (basePath; the website at `/` is
-`apps/web`): desk, list, drawer, command palette, Today strip, and in realm
+The app, served under `/app` by its own Next server (basePath; the hosted website at `/` is
+kept privately, and self-hosting redirects `/` here): desk, list, drawer, command palette, Today strip, and in realm
 mode sign-in and first run. Next 15 (App Router), React 19 and
 `@baseworks/ui` for the frame, tokens and primitives. Reference: `docs/UX.md`
 and `prototype/index.html`.

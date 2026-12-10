@@ -9,7 +9,8 @@ any MCP client, can read the desk, log contact, move the ball and schedule meeti
 runs no AI on your data itself.
 
 - **Hosted:** [quillpath.app](https://quillpath.app), with a free plan.
-- **Self-hosted:** this repository, free and unlimited (Apache-2.0).
+- **Self-hosted:** this repository, free and unlimited (Apache-2.0). It is the product: api, app,
+  CLI and the Claude plugin. The quillpath.app website is kept privately.
 
 ## Run it yourself
 
@@ -20,7 +21,7 @@ git clone https://github.com/dotlabshq/quillpath
 cd quillpath/selfhost
 ./secrets.sh                  # writes .env with fresh secrets (once)
 docker compose up -d --wait
-open http://localhost:8080    # the website; the app is at /app
+open http://localhost:8080    # opens the app at /app
 ```
 
 Sign in as `admin` with `AUTH_DEV_PASSWORD` from `.env`, then create your organization. Before
@@ -59,7 +60,6 @@ Against a real realm, see the `justfile` and [apps/api/README.md](apps/api/READM
 | ------------------- | --------------------------------------------------------------------------- |
 | `apps/api`          | REST v1, MCP and webhooks (Hono) over `packages/core`                       |
 | `apps/app`          | the app at `/app` (Next)                                                    |
-| `apps/web`          | the public website at `/` (Next, static)                                    |
 | `apps/cli`          | the `quillpath` CLI, a mail connector for an organization's mailbox         |
 | `packages/core`     | the domain: deals, the ball, owners, undo, events                           |
 | `packages/db`       | SQLite (libSQL) schema, migrations and tenant-scoped queries                |

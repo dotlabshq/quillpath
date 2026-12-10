@@ -25,7 +25,6 @@ security@dotlabs.dev (`SECURITY.md`), never to a public issue.
 
 ```
 apps/app        The app under /app (desk, list, drawer, command palette)
-apps/web        The public website at / (product, self-hosting docs, pricing)
 apps/api        HTTP API: REST v1, MCP at /v1/mcp (keys and OAuth), webhooks out
 apps/cli        The `quillpath` CLI: sign-in and the mail connector (decision 83)
 packages/core   Domain types, rules, service layer (the only place business logic lives)

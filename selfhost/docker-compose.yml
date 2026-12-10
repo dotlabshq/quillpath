@@ -2,13 +2,13 @@
 #
 #   ./secrets.sh                 # writes .env with fresh secrets (once)
 #   docker compose up -d --wait
-#   open http://localhost:8080   # the website; the app is at /app
+#   open http://localhost:8080   # / goes to the app at /app
 #
-# Services: a Traefik gateway (the one origin the browser uses), quillpath's web and api,
+# Services: a Traefik gateway (the one origin the browser uses), quillpath's app and api,
 # and the realm they sign in through: foldbase (the realm's event store), auth (sign-in,
 # tokens, OAuth for MCP), org (organizations, members, roles), iam (people, keys) and
 # customers (the contact directory). Same routes and settings as the hosted service, with the
-# api, the app and the website as containers.
+# api and the app as containers.
 #
 # Data lives in two volumes: foldbase-data (the realm) and api-data (deals, events). Back up
 # both (selfhost/README.md).
@@ -24,12 +24,7 @@ services:
       - --log.level=WARN
     volumes: ["./traefik/routes.yml:/etc/traefik/routes.yml:ro"]
     ports: ["${QUILLPATH_BIND:-127.0.0.1}:${QUILLPATH_PORT:-8080}:8080"]
-    depends_on: [web, app, api, auth]
-    restart: unless-stopped
-
-  # The website at / (apps/web): static pages, no data.
-  web:
-    image: ghcr.io/dotlabshq/quillpath-web:${QUILLPATH_WEB_VERSION:?set in .env}
+    depends_on: [app, api, auth]
     restart: unless-stopped
 
   # The app at /app (apps/app): the gateway sends /app/* here with the path kept.

@@ -1,7 +1,7 @@
 name: Images
-# Builds the api and web images and pushes them to ghcr. Runs only when asked: a tag v1.2.3
+# Builds the api and app images and pushes them to ghcr. Runs only when asked: a tag v1.2.3
 # publishes 1.2.3, or start it by hand with a tag. A new package on ghcr starts private;
-# Flect pulls without credentials, so each package is made public once (package settings).
+# self-hosting pulls without credentials, so each package is made public once (package settings).
 on:
   push:
     tags: ["v*"]
@@ -21,7 +21,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        app: [api, app, web]
+        app: [api, app]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

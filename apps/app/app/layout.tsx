@@ -1,5 +1,5 @@
 // The app, served by its own Next server under /app (basePath): the desk, the list, customers
-// and settings. The website at / is apps/web. With live data the server decides first who may
+// and settings. The hosted website at / is kept privately; self-hosting redirects / to /app. With live data the server decides first who may
 // see the app (lib/server/gate.ts): sign in, create an org, or open the active org. With mock
 // data there is no gate.
 

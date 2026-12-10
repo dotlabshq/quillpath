@@ -1,6 +1,6 @@
 // REST v1. Each route maps the request (path, query, body, Idempotency-Key)
 // onto an operation's input and returns what core returns. Shapes are core's
-// zod schemas and views; the routes match apps/web/lib/data/adapter.ts.
+// zod schemas and views; the routes match apps/app/lib/data/adapter.ts.
 
 import type { Context, Hono } from "hono";
 import { HttpError } from "./errors.ts";

@@ -16,7 +16,7 @@
 #   /.well-known/oauth-authorization-server   auth's OAuth metadata (the issuer is this origin)
 #   /.well-known/oauth-protected-resource/v1/mcp   the api's MCP metadata (RFC 9728), as is
 #   /app/*       quillpath app (its own Next server, basePath /app: path unchanged)
-#   /*           quillpath website
+#   /            redirect to /app (the website is not part of self-hosting)
 #
 http:
   routers:
@@ -76,12 +76,15 @@ http:
       rule: PathPrefix(`/app`)
       priority: 104
       service: app
-    web:
-      rule: PathPrefix(`/`)
+    root:
+      rule: Path(`/`)
       priority: 1
-      service: web
+      service: app
+      middlewares: [root-to-app]
 
   middlewares:
+    root-to-app:
+      redirectRegex: { regex: "^(https?://[^/]+)/$", replacement: "${1}/app", permanent: false }
     to-auth-as-metadata:
       replacePath: { path: "/api/.well-known/oauth-authorization-server" }
     strip-auth:
@@ -124,6 +127,3 @@ http:
     app:
       loadBalancer:
         servers: [{ url: "http://app:3000" }]
-    web:
-      loadBalancer:
-        servers: [{ url: "http://web:3000" }]

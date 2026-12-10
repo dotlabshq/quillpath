@@ -22,7 +22,7 @@ export interface Mailbox {
 }
 
 export interface Config {
-  /** The quillpath site, e.g. https://quillpath-web-abc.up.flect.run */
+  /** The quillpath site, e.g. https://quillpath.app or your own host */
   url?: string;
   /** The organization the connector writes to (id). */
   orgId?: string;

@@ -32,7 +32,7 @@ export interface Boot {
 
 /**
  * Where the signed-in app lives: its own Next server under `/app` (basePath in next.config).
- * `/` is the website (apps/web); the realm's pages (/auth, /org, /account) and the APIs (/v1)
+ * `/` is the hosted website (kept privately) or, self-hosted, a redirect to /app; the realm's pages (/auth, /org, /account) and the APIs (/v1)
  * are other services on the same host.
  *
  * Two kinds of path: a route for Next (Link, router.push, usePathname), which Next prefixes

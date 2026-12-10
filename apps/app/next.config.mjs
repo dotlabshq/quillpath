@@ -30,7 +30,7 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // The app lives under /app on the shared host; the website (apps/web) owns everything else.
+  // The app lives under /app on the shared host; the other paths belong to other services.
   // Next prefixes routes, links and its own assets (/app/_next/...) with it.
   basePath: "/app",
   // Its health check is therefore /app/healthz (production's flect.toml: health).
