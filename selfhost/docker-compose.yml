@@ -1,0 +1,179 @@
+# quillpath, self-hosted: the whole stack from published images, behind one gateway.
+#
+#   ./secrets.sh                 # writes .env with fresh secrets (once)
+#   docker compose up -d --wait
+#   open http://localhost:8080   # the website; the app is at /app
+#
+# Services: a Traefik gateway (the one origin the browser uses), quillpath's web and api,
+# and the realm they sign in through: foldbase (the realm's event store), auth (sign-in,
+# tokens, OAuth for MCP), org (organizations, members, roles), iam (people, keys) and
+# customers (the contact directory). Same routes and settings as the hosted service, with the
+# api, the app and the website as containers.
+#
+# Data lives in two volumes: foldbase-data (the realm) and api-data (deals, events). Back up
+# both (selfhost/README.md).
+name: quillpath
+services:
+  gateway:
+    image: traefik:v3.6.2
+    command:
+      - --entrypoints.web.address=:8080
+      # Trust X-Forwarded-* only from your TLS proxy (QUILLPATH_TRUSTED_PROXIES in .env).
+      - --entrypoints.web.forwardedheaders.trustedips=${QUILLPATH_TRUSTED_PROXIES:-127.0.0.1/32}
+      - --providers.file.filename=/etc/traefik/routes.yml
+      - --log.level=WARN
+    volumes: ["./traefik/routes.yml:/etc/traefik/routes.yml:ro"]
+    ports: ["${QUILLPATH_BIND:-127.0.0.1}:${QUILLPATH_PORT:-8080}:8080"]
+    depends_on: [web, app, api, auth]
+    restart: unless-stopped
+
+  # The website at / (apps/web): static pages, no data.
+  web:
+    image: ghcr.io/dotlabshq/quillpath-web:${QUILLPATH_WEB_VERSION:?set in .env}
+    restart: unless-stopped
+
+  # The app at /app (apps/app): the gateway sends /app/* here with the path kept.
+  app:
+    image: ghcr.io/dotlabshq/quillpath-app:${QUILLPATH_APP_VERSION:?set in .env}
+    environment:
+      AUTH_MODE: realm
+      API_URL: http://api:3000
+      # What Settings shows agents for REST and MCP: this origin's /v1 and /v1/mcp.
+      PUBLIC_API_URL: ${QUILLPATH_ORIGIN:?set in .env}
+      AUTH_SERVICE_URL: http://auth:3000
+      ORG_SERVICE_URL: http://org:3000
+      CUSTOMERS_SERVICE_URL: http://customers:3000
+    depends_on: [api, auth, org, customers]
+    restart: unless-stopped
+
+  api:
+    image: ghcr.io/dotlabshq/quillpath-api:${QUILLPATH_API_VERSION:?set in .env}
+    environment:
+      AUTH_MODE: realm
+      # The gateway strips /v1; the api puts it back.
+      EXPOSED_AT: /v1
+      APP_PUBLIC_URL: ${QUILLPATH_ORIGIN}
+      AUTH_ISSUER: ${QUILLPATH_ORIGIN}
+      AUTH_AUDIENCE: quillpath
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_URL: http://auth:3000/api
+      ORG_SERVICE_URL: http://org:3000
+      IAM_SERVICE_URL: http://iam:3000
+      CUSTOMERS_SERVICE_URL: http://customers:3000
+      QUILLPATH_API_AUTH_SECRET: ${QUILLPATH_API_AUTH_SECRET:?run ./secrets.sh}
+      # MCP sign-in through the realm's OAuth: the audience of the tokens Claude gets.
+      MCP_PUBLIC_URL: ${QUILLPATH_ORIGIN}/v1/mcp
+      # quillpath's own database (SQLite), in the api-data volume; migrated at start. The
+      # volume mounts on the image user's home, which it owns (a new subfolder would be root's).
+      # The realm's settings, so the api warns when a public address still runs the
+      # development defaults (security review L8).
+      SELFHOST_REALM_NODE_ENV: ${REALM_NODE_ENV:-development}
+      SELFHOST_AUTH_DEV_MODE: ${AUTH_DEV_MODE:-1}
+      DATABASE_URL: file:/home/node/quillpath.db
+      MIGRATE_ON_START: "1"
+      WEBHOOKS_DELIVER: "1"
+    volumes: ["api-data:/home/node"]
+    depends_on: [auth, org, iam, customers]
+    restart: unless-stopped
+
+  foldbase:
+    image: ghcr.io/dotlabshq/foldbase:0.5.1
+    environment:
+      PORT: "3001"
+      DB_URL: "file:/home/nonroot/realm.db"
+      FOLDBASE_AUTH: service-jwt
+      FOLDBASE_JWT_SECRET: ${FOLDBASE_JWT_SECRET:?run ./secrets.sh}
+    volumes: ["foldbase-data:/home/nonroot"]
+    restart: unless-stopped
+
+  auth:
+    image: ghcr.io/dotlabshq/auth-service:2.6.5
+    platform: linux/amd64 # published for amd64 only; runs emulated on Apple silicon
+    environment:
+      PORT: "3000"
+      NODE_ENV: ${REALM_NODE_ENV:-development}
+      APP_PUBLIC_URL: ${QUILLPATH_ORIGIN}
+      REALM_UI_NAME: quillpath
+      REALM_UI_HOME_URL: /app
+      AUTH_AUDIENCE: quillpath
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?run ./secrets.sh}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?run ./secrets.sh}
+      # 1: auth's own username and password form, one account (AUTH_DEV_USER /
+      # AUTH_DEV_PASSWORD). 0: sign in through your OIDC provider (the OIDC_* settings).
+      AUTH_DEV_MODE: ${AUTH_DEV_MODE:-1}
+      AUTH_DEV_USER: ${AUTH_DEV_USER:-admin}
+      AUTH_DEV_PASSWORD: ${AUTH_DEV_PASSWORD:?run ./secrets.sh}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_SCOPE: ${OIDC_SCOPE:-openid profile email}
+      OIDC_REDIRECT_URI: ${QUILLPATH_ORIGIN}/auth/oidc/callback
+      OIDC_POST_LOGOUT_URL: ${QUILLPATH_ORIGIN}
+      IAM_SERVICE_URL: http://iam:3000
+      ORG_SERVICE_URL: http://org:3000
+      AUTH_SERVICE_CLIENTS: quillpath-api:${QUILLPATH_API_AUTH_SECRET},iam:${IAM_AUTH_SECRET:?run ./secrets.sh},customers:${CUSTOMERS_AUTH_SECRET:?run ./secrets.sh}
+      AUTH_MCP_RESOURCES: ${QUILLPATH_ORIGIN}/v1/mcp
+      AUTH_OAUTH_EXCHANGERS: quillpath-api
+    restart: unless-stopped
+
+  org:
+    image: ghcr.io/dotlabshq/org-service:0.16.0
+    platform: linux/amd64
+    depends_on: [foldbase, auth]
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      NODE_ENV: ${REALM_NODE_ENV:-development}
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${ORG_FOLDBASE_TOKEN:?run ./secrets.sh}
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${QUILLPATH_ORIGIN}
+      AUTH_AUDIENCE: quillpath
+      IAM_SERVICE_URL: http://iam:3000
+      APP_PUBLIC_URL: ${QUILLPATH_ORIGIN}
+      REALM_UI_NAME: quillpath
+      REALM_UI_HOME_URL: /app
+      ORG_APP_REGISTRARS: quillpath:quillpath-api
+
+  iam:
+    image: ghcr.io/dotlabshq/iam-service:0.10.1
+    platform: linux/amd64
+    depends_on: [foldbase, auth, org]
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      NODE_ENV: ${REALM_NODE_ENV:-development}
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${IAM_FOLDBASE_TOKEN:?run ./secrets.sh}
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${QUILLPATH_ORIGIN}
+      AUTH_AUDIENCE: quillpath
+      IAM_ORG_TOKEN_ISSUERS: quillpath-api
+      APP_PUBLIC_URL: ${QUILLPATH_ORIGIN}
+      REALM_UI_NAME: quillpath
+      REALM_UI_HOME_URL: /app
+      ORG_SERVICE_URL: http://org:3000
+      AUTH_URL: http://auth:3000/api
+      IAM_SERVICE_CLIENT_SECRET: ${IAM_AUTH_SECRET}
+
+  customers:
+    image: ghcr.io/dotlabshq/customers-service:0.9.0
+    platform: linux/amd64
+    depends_on: [foldbase, auth, org]
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      NODE_ENV: ${REALM_NODE_ENV:-development}
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${CUSTOMERS_FOLDBASE_TOKEN:?run ./secrets.sh}
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${QUILLPATH_ORIGIN}
+      AUTH_AUDIENCE: quillpath
+      ORG_SERVICE_URL: http://org:3000
+      AUTH_URL: http://auth:3000/api
+      CUSTOMERS_SERVICE_CLIENT_SECRET: ${CUSTOMERS_AUTH_SECRET}
+
+volumes:
+  foldbase-data: {}
+  api-data: {}

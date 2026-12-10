@@ -1,0 +1,11 @@
+node_modules
+dist
+.next
+.next-*
+next-env.d.ts
+coverage
+prototype
+pnpm-lock.yaml
+.claude
+packages/db/migrations/meta
+.data

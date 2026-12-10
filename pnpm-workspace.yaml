@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Transitive versions with known advisories (security review M7), until the parents move.
+overrides:
+  "postcss@<8.5.33": "8.5.33"

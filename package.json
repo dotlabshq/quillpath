@@ -1,0 +1,30 @@
+{
+  "name": "quillpath-monorepo",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "AI-first CRM for small service businesses.",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @quillpath/app dev",
+    "dev:live": "pnpm --parallel --filter @quillpath/api --filter @quillpath/app run dev:live",
+    "test": "vitest run",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint . && prettier --check \"**/*.{ts,tsx,js,json,yml}\"",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,yml}\"",
+    "db:migrate": "node packages/db/src/migrate-cli.ts",
+    "eval": "echo \"PLACEHOLDER: eval is wired in M3\" && exit 1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.14.0",
+    "prettier": "^3.9.10",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0"
+  }
+}

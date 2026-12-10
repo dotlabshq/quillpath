@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security issue
+    url: https://github.com/dotlabshq/quillpath/blob/main/SECURITY.md
+    about: Please report security issues privately, never in a public issue.
+  - name: Hosted service support
+    url: https://quillpath.app
+    about: Questions about your quillpath.app account or billing go to support@dotlabs.dev.

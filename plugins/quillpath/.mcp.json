@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "quillpath": {
+      "type": "http",
+      "url": "${QUILLPATH_URL:-https://quillpath.app}/v1/mcp"
+    }
+  }
+}

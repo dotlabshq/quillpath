@@ -1,0 +1,129 @@
+# The self-hosted gateway: one origin for the browser, with the same paths, prefixes and
+# priorities as production (its flect.toml is kept privately). Only
+# the two quillpath services differ: here they are containers on the compose network.
+#
+#   /auth/*      auth-service pages, prefix replaced with /ui  (/login, /cli, ...; auth 2.1+)
+#   /org/*       org-service pages, prefix replaced with /ui   (/choose, /new, /<ref>/members, ...)
+#   /account/*   iam-service pages, prefix replaced with /ui   (profile, /tokens, /security)
+#   /v1/auth/*   auth-service API, prefix replaced with /api   (/session, /token, jwks, ...)
+#   /v1/org/*    org-service API, prefix replaced with /api    (/orgs, /orgs/:ref/members, ...)
+#   /v1/iam/*    iam-service API, prefix replaced with /api    (/me, /tokens, ...)
+#   /v1/customers/*  customers-service API, prefix replaced with /api (/customers, /changes)
+#
+# Nothing maps a service's /_ (internal: org's app registration, iam's /_/sync and
+# /_/tokens/verify); only services on the realm's network reach those.
+#   /v1/*        quillpath api, prefix stripped                (EXPOSED_AT=/v1 puts it back)
+#   /.well-known/oauth-authorization-server   auth's OAuth metadata (the issuer is this origin)
+#   /.well-known/oauth-protected-resource/v1/mcp   the api's MCP metadata (RFC 9728), as is
+#   /app/*       quillpath app (its own Next server, basePath /app: path unchanged)
+#   /*           quillpath website
+#
+http:
+  routers:
+    auth-pages:
+      rule: PathPrefix(`/auth`)
+      priority: 105
+      service: auth
+      middlewares: [strip-auth, to-ui]
+    org-pages:
+      rule: PathPrefix(`/org`)
+      priority: 104
+      service: org
+      middlewares: [strip-org, to-ui]
+    account-pages:
+      rule: PathPrefix(`/account`)
+      priority: 108
+      service: iam
+      middlewares: [strip-account, to-ui]
+    auth-api:
+      rule: PathPrefix(`/v1/auth`)
+      priority: 108
+      service: auth
+      middlewares: [strip-v1-auth, to-api]
+    org-api:
+      rule: PathPrefix(`/v1/org`)
+      priority: 107
+      service: org
+      middlewares: [strip-v1-org, to-api]
+    customers-api:
+      rule: PathPrefix(`/v1/customers`)
+      priority: 113
+      service: customers
+      middlewares: [strip-v1-customers, to-api]
+    iam-api:
+      rule: PathPrefix(`/v1/iam`)
+      priority: 107
+      service: iam
+      middlewares: [strip-v1-iam, to-api]
+    api:
+      rule: PathPrefix(`/v1`)
+      priority: 103
+      service: api
+      middlewares: [strip-v1]
+    # MCP sign-in (decision 85). The realm's issuer is this origin, so auth's metadata is at
+    # the root (RFC 8414); its endpoints are absolute URLs under /v1/auth. The api's protected
+    # resource metadata keeps its path: the api leaves /.well-known/* alone (exposed.ts).
+    oauth-as-metadata:
+      rule: Path(`/.well-known/oauth-authorization-server`)
+      priority: 140
+      service: auth
+      middlewares: [to-auth-as-metadata]
+    oauth-resource-metadata:
+      rule: Path(`/.well-known/oauth-protected-resource/v1/mcp`)
+      priority: 145
+      service: api
+    app:
+      rule: PathPrefix(`/app`)
+      priority: 104
+      service: app
+    web:
+      rule: PathPrefix(`/`)
+      priority: 1
+      service: web
+
+  middlewares:
+    to-auth-as-metadata:
+      replacePath: { path: "/api/.well-known/oauth-authorization-server" }
+    strip-auth:
+      stripPrefix: { prefixes: ["/auth"] }
+    strip-v1-auth:
+      stripPrefix: { prefixes: ["/v1/auth"] }
+    strip-org:
+      stripPrefix: { prefixes: ["/org"] }
+    to-ui:
+      addPrefix: { prefix: "/ui" }
+    strip-v1-org:
+      stripPrefix: { prefixes: ["/v1/org"] }
+    to-api:
+      addPrefix: { prefix: "/api" }
+    strip-account:
+      stripPrefix: { prefixes: ["/account"] }
+    strip-v1-customers:
+      stripPrefix: { prefixes: ["/v1/customers"] }
+    strip-v1-iam:
+      stripPrefix: { prefixes: ["/v1/iam"] }
+    strip-v1:
+      stripPrefix: { prefixes: ["/v1"] }
+
+  services:
+    auth:
+      loadBalancer:
+        servers: [{ url: "http://auth:3000" }]
+    org:
+      loadBalancer:
+        servers: [{ url: "http://org:3000" }]
+    iam:
+      loadBalancer:
+        servers: [{ url: "http://iam:3000" }]
+    customers:
+      loadBalancer:
+        servers: [{ url: "http://customers:3000" }]
+    api:
+      loadBalancer:
+        servers: [{ url: "http://api:3000" }]
+    app:
+      loadBalancer:
+        servers: [{ url: "http://app:3000" }]
+    web:
+      loadBalancer:
+        servers: [{ url: "http://web:3000" }]

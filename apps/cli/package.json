@@ -1,0 +1,33 @@
+{
+  "name": "quillpath",
+  "version": "0.1.0",
+  "description": "quillpath from the terminal: sign in and connect an organization's shared mailbox.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "bin": {
+    "quillpath": "dist/quillpath.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@napi-rs/keyring": "1.2.0",
+    "commander": "15.1.0",
+    "imapflow": "2.12.1",
+    "mailparser": "3.14.5"
+  },
+  "devDependencies": {
+    "@types/mailparser": "3.4.6",
+    "@types/node": "^26.6.6",
+    "esbuild": "0.28.1",
+    "tsx": "4.23.15"
+  }
+}

@@ -1,0 +1,40 @@
+// Every event action core writes (DomainEvent.action). Webhook filters and anything else that
+// names events by type can check against it; a test keeps it in step with what core writes.
+
+export const EVENT_TYPES = [
+  "company.created",
+  "company.updated",
+  "person.created",
+  "person.updated",
+  "deal.created",
+  "deal.updated",
+  "deal.archived",
+  "deal.assigned",
+  "deal.ball_changed",
+  "deal.stage_changed",
+  "deal.confirmed",
+  "deal.confirmed_alive",
+  "deal.contact_logged",
+  "deal.follow_up_sent",
+  "deal.mail_received",
+  "deal.meeting_moved",
+  "deal.meeting_scheduled",
+  "interaction.created",
+  "interaction.updated",
+  "interaction.removed",
+  "suggestion.created",
+  "suggestion.open",
+  "suggestion.accepted",
+  "suggestion.snoozed",
+  "suggestion.dismissed",
+  "field.locked",
+  "field.unlocked",
+  "field.provenance",
+  "webhook.created",
+  "webhook.updated",
+  "webhook.deleted",
+  "webhook.disabled",
+  "undo",
+] as const;
+
+export type EventType = (typeof EVENT_TYPES)[number];

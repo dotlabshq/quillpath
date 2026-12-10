@@ -1,0 +1,24 @@
+{
+  "name": "@quillpath/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "db:generate": "drizzle-kit generate",
+    "migrate": "node src/migrate-cli.ts"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.11"
+  },
+  "dependencies": {
+    "@dotlabshq/flect-sdk": "0.2.1",
+    "@libsql/client": "0.18.0",
+    "@quillpath/core": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  }
+}

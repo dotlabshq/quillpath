@@ -1,0 +1,10 @@
+{
+  "name": "quillpath",
+  "version": "0.2.0",
+  "description": "quillpath's MCP server and skill: see whose turn each deal is, update deals, notes and meetings, hand in mail, and raise suggestions for a person to decide.",
+  "author": {
+    "name": "dotlabs"
+  },
+  "homepage": "https://quillpath.app",
+  "keywords": ["crm", "deals", "mcp"]
+}

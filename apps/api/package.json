@@ -1,0 +1,36 @@
+{
+  "name": "@quillpath/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "AUTH_MODE=${AUTH_MODE:-dev} tsx watch src/main.ts",
+    "dev:live": "AUTH_MODE=${AUTH_MODE:-dev} tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@baseworks/auth": "2.3.0",
+    "@baseworks/core": "0.5.1",
+    "@baseworks/customers": "0.8.1",
+    "@baseworks/extensions": "0.1.0",
+    "@baseworks/iam": "1.9.0",
+    "@baseworks/mcp": "0.1.2",
+    "@baseworks/org": "2.7.0",
+    "@hono/node-server": "2.1.6",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@quillpath/core": "workspace:*",
+    "@quillpath/db": "workspace:*",
+    "hono": "4.13.17",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15"
+  }
+}

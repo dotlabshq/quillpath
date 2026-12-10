@@ -1,0 +1,14 @@
+{
+  "name": "dotlabs-quillpath",
+  "owner": { "name": "dotlabs" },
+  "metadata": {
+    "description": "quillpath for Claude: the MCP server and the skill for working a desk."
+  },
+  "plugins": [
+    {
+      "name": "quillpath",
+      "source": "./plugins/quillpath",
+      "description": "Whose turn is it? Work your quillpath deals, meetings and mail from Claude."
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `suggestions` ADD `raised_by` text;
