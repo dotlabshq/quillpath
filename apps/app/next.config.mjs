@@ -43,13 +43,13 @@ const nextConfig = {
   // .next-alt/types to tsconfig's include; do not commit that line.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   transpilePackages: ["@baseworks/ui", "@quillpath/core"],
-  // Lint runs from the repository root (eslint.config.js), not inside next build.
-  eslint: { ignoreDuringBuilds: true },
+  // Lint runs from the repository root (eslint.config.js); Next 16 no longer lints in next build.
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   // @quillpath/core imports "./x.js" for "./x.ts" (NodeNext style). Let webpack find the source.
+  // Next 16 defaults to Turbopack; the app's scripts pass --webpack to keep this alias.
   webpack(config) {
     config.resolve.extensionAlias = {
       ...config.resolve.extensionAlias,

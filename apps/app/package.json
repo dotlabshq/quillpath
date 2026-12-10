@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "AUTH_MODE=${AUTH_MODE:-dev} next dev --port ${PORT:-4871}",
-    "dev:live": "AUTH_MODE=${AUTH_MODE:-dev} NEXT_PUBLIC_DATA=live next dev --port ${PORT:-4871}",
-    "build": "next build",
+    "dev": "AUTH_MODE=${AUTH_MODE:-dev} next dev --webpack --port ${PORT:-4871}",
+    "dev:live": "AUTH_MODE=${AUTH_MODE:-dev} NEXT_PUBLIC_DATA=live next dev --webpack --port ${PORT:-4871}",
+    "build": "next build --webpack",
     "start": "next start --port ${PORT:-4871}",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
