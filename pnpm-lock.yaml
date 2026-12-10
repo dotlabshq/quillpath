@@ -48,8 +48,8 @@ importers:
         specifier: 0.1.0
         version: 0.1.0(hono@4.13.23)
       '@baseworks/iam':
-        specifier: 1.9.0
-        version: 1.9.0
+        specifier: 1.11.2
+        version: 1.11.2
       '@baseworks/mcp':
         specifier: 0.1.2
         version: 0.1.2(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.23)(zod@4.6.7)
@@ -236,8 +236,8 @@ packages:
   '@baseworks/foldbase@0.2.0':
     resolution: {integrity: sha512-+gf/5hDD+yKmaaA9P9h4rwY6WM6XUo59XO2jXcpC3EtQEw6+AxWnuL3SaZdW0UMoV3hK9e11cOe6RbWmB6/wHw==}
 
-  '@baseworks/iam@1.9.0':
-    resolution: {integrity: sha512-xx+D6K970az8SzRleCO2KbcDWf23Bj5j5oAE2wu/XTfAreAl5b6/JlIss2Oo9Oss47vw78tNEmUvfHbRi606LA==}
+  '@baseworks/iam@1.11.2':
+    resolution: {integrity: sha512-9eyb7umSlVXPQMkC3Q0vhswJSpkW7SxC/fXnOZQGU/t07lUUQCFcAXhirNMFF8JGAzRlNxzyajc/wsfxsjp7Iw==}
 
   '@baseworks/mcp@0.1.1':
     resolution: {integrity: sha512-AudUyhfW141a+w8OBTybvKXHlm98Lm6PZImdBeDyRvTA1uhGY/B1DldI+d+NNVFUifTv01KFfwvUX6DRfdeoIg==}
@@ -2890,7 +2890,7 @@ snapshots:
     dependencies:
       zod: 3.25.76
 
-  '@baseworks/iam@1.9.0':
+  '@baseworks/iam@1.11.2':
     dependencies:
       '@baseworks/cli': 0.2.3
       '@baseworks/foldbase': 0.2.0
