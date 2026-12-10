@@ -19,7 +19,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@napi-rs/keyring": "1.2.0",
+    "@napi-rs/keyring": "2.1.2",
     "commander": "15.1.0",
     "imapflow": "2.12.1",
     "mailparser": "3.14.5"
@@ -27,7 +27,7 @@
   "devDependencies": {
     "@types/mailparser": "3.4.6",
     "@types/node": "^26.6.6",
-    "esbuild": "0.28.1",
+    "esbuild": "0.28.2",
     "tsx": "4.23.15"
   }
 }
