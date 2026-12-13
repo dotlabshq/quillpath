@@ -38,5 +38,6 @@ put CUSTOMERS_FOLDBASE_TOKEN "$(svc customers-service)"
 put QUILLPATH_API_AUTH_SECRET "$(rand 32)"
 put IAM_AUTH_SECRET "$(rand 32)"
 put CUSTOMERS_AUTH_SECRET "$(rand 32)"
+put ORG_AUTH_SECRET "$(rand 32)"
 
 echo "secrets.sh: $f ready. Sign in as $(grep '^AUTH_DEV_USER=' "$f" | cut -d= -f2) with AUTH_DEV_PASSWORD from $f."

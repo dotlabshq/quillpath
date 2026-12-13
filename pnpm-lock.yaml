@@ -40,29 +40,29 @@ importers:
   apps/api:
     dependencies:
       '@baseworks/auth':
-        specifier: 2.3.0
-        version: 2.3.0(hono@4.13.23)
+        specifier: 3.0.0
+        version: 3.0.0(hono@4.13.24)
       '@baseworks/core':
         specifier: 0.5.1
         version: 0.5.1
       '@baseworks/customers':
-        specifier: 0.8.1
-        version: 0.8.1(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.23)
+        specifier: 0.8.2
+        version: 0.8.2(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.24)
       '@baseworks/extensions':
         specifier: 0.1.0
-        version: 0.1.0(hono@4.13.23)
+        version: 0.1.0(hono@4.13.24)
       '@baseworks/iam':
         specifier: 1.11.2
         version: 1.11.2
       '@baseworks/mcp':
-        specifier: 0.1.2
-        version: 0.1.2(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.23)(zod@4.6.7)
+        specifier: 0.3.0
+        version: 0.3.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.24)(zod@4.6.7)
       '@baseworks/org':
-        specifier: 2.7.0
-        version: 2.7.0(hono@4.13.23)
+        specifier: 2.10.0
+        version: 2.10.0(hono@4.13.24)
       '@hono/node-server':
-        specifier: 2.1.6
-        version: 2.1.6(hono@4.13.23)
+        specifier: 2.1.11
+        version: 2.1.11(hono@4.13.24)
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
@@ -73,8 +73,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/db
       hono:
-        specifier: 4.13.23
-        version: 4.13.23
+        specifier: 4.13.24
+        version: 4.13.24
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -178,8 +178,16 @@ importers:
 
 packages:
 
-  '@baseworks/auth@2.3.0':
-    resolution: {integrity: sha512-5ZYsH9pyAsBq3kUj8SntxMDAe1v6ZSltdyyLWQT1WkvRg6/Bx3sLP1a68jmEM1z+kgO74eC6QCEe17agPiwdiQ==}
+  '@baseworks/auth@2.4.0':
+    resolution: {integrity: sha512-J2VMOIqUjP3ItqPj3S3K2ZhIPvoSAwKTQB5ItJ9l9THpFMJrsaHVP7hxau/dwgVyL5udVeHYd8zoa+t7bjT6hw==}
+    peerDependencies:
+      hono: '>=4.0.0'
+    peerDependenciesMeta:
+      hono:
+        optional: true
+
+  '@baseworks/auth@3.0.0':
+    resolution: {integrity: sha512-sSrxxMcunA5jhLh214p5mGRw1ufz7kBVj3NrGe4UALTe0u2yPc6X767cqC0mwEwTE4D4oZNMEcuZHBgUMFiy+Q==}
     peerDependencies:
       hono: '>=4.0.0'
     peerDependenciesMeta:
@@ -198,8 +206,8 @@ packages:
   '@baseworks/core@0.5.1':
     resolution: {integrity: sha512-8Ex5DKAj+aE6axx9VgbaGoJRQeJ0tIR4lrjfmfpUr0hGHX64RxuDVYYvtx1b4RSvoDq59fgv/3/4tSeUSLf1UQ==}
 
-  '@baseworks/customers@0.8.1':
-    resolution: {integrity: sha512-nlG3RHMjAhRL+hO1OshTCvtHQcrU3pWGnEt/61t7V29pJh/woXbkPAkqpmXpPm51loh3pclMeULQcwa5Y4yujA==}
+  '@baseworks/customers@0.8.2':
+    resolution: {integrity: sha512-b6817TSB32zyG3nS4MAcSo5Zo9CSIn7sWlEj/NSyaozn8BZpHxKW2NVm3adYruqDFhJJ6VJY71RYs1iSknLqvA==}
     peerDependencies:
       '@modelcontextprotocol/sdk': ^1.32.0
     peerDependenciesMeta:
@@ -215,25 +223,21 @@ packages:
   '@baseworks/foldbase@0.2.0':
     resolution: {integrity: sha512-+gf/5hDD+yKmaaA9P9h4rwY6WM6XUo59XO2jXcpC3EtQEw6+AxWnuL3SaZdW0UMoV3hK9e11cOe6RbWmB6/wHw==}
 
+  '@baseworks/foldbase@0.3.0':
+    resolution: {integrity: sha512-g7QEk6FVK+0vLkIejDUeSE9ljzEn2+wGrEvlPvNvzhU53dx2H971P7Tgqk7s3Hp8eGL0xUadRFsHTmwS9lfW4g==}
+
   '@baseworks/iam@1.11.2':
     resolution: {integrity: sha512-9eyb7umSlVXPQMkC3Q0vhswJSpkW7SxC/fXnOZQGU/t07lUUQCFcAXhirNMFF8JGAzRlNxzyajc/wsfxsjp7Iw==}
 
-  '@baseworks/mcp@0.1.1':
-    resolution: {integrity: sha512-AudUyhfW141a+w8OBTybvKXHlm98Lm6PZImdBeDyRvTA1uhGY/B1DldI+d+NNVFUifTv01KFfwvUX6DRfdeoIg==}
+  '@baseworks/mcp@0.3.0':
+    resolution: {integrity: sha512-pY5MW34jX7xoeP9rcADk2NxuS9mEGbAAHSjFNcW9DqaVXzgidGZmfcLJm5iPkGcMVekpWd0ztLgVi4/7aifL+Q==}
     peerDependencies:
       '@modelcontextprotocol/sdk': ^1.32.0
       hono: '>=4.0.0'
       zod: ^3.25.0 || ^4.0.0
 
-  '@baseworks/mcp@0.1.2':
-    resolution: {integrity: sha512-3uTcLu0JAeeesNTqHSJTBY00MGMallsPY3/HUx6BzT1Q8OKsuTZveix+dxxZgd74KRKNE4IzXuxRLJsakG5N2A==}
-    peerDependencies:
-      '@modelcontextprotocol/sdk': ^1.32.0
-      hono: '>=4.0.0'
-      zod: ^3.25.0 || ^4.0.0
-
-  '@baseworks/org@2.7.0':
-    resolution: {integrity: sha512-Sm+U09oADebHg4vHJGnUQsJxRhi+c6Dg42zsMDnEYnfHuTOBXEunx5/58/8SaORsJKc+lJK/p7g3mLuTlpnKIQ==}
+  '@baseworks/org@2.10.0':
+    resolution: {integrity: sha512-TXw05Dzt5LRlcwVq8aL+91lTh8V6rN1OtfNhVXy0s6c6SiTFPaIoiv08tDXkC9Hf57SrIX8l+etPBFARNIXn1Q==}
     peerDependencies:
       hono: ^4.0.0
     peerDependenciesMeta:
@@ -648,8 +652,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@hono/node-server@2.1.6':
-    resolution: {integrity: sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ==}
+  '@hono/node-server@2.1.11':
+    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -1843,8 +1847,8 @@ packages:
     resolution: {integrity: sha512-F/1DnUGPopORZi0ni+CvrCgHQ5FyEAHRLSApuYWMmrbSwoN2Mn/7k+Gl38gJnR7yyDZk6WLXwiGod1JOWNDKGw==}
     hasBin: true
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+  hono@4.13.24:
+    resolution: {integrity: sha512-p981GJXImXdtToFBi2P9SiopUeDDqGiFYj/J29F0bNw9QiiTS/pyU5MwA2VhJCOdg0BD9rCamVrxVSv23PxPeg==}
     engines: {node: '>=16.9.0'}
 
   hookified@1.15.1:
@@ -2591,14 +2595,23 @@ packages:
 
 snapshots:
 
-  '@baseworks/auth@2.3.0(hono@4.13.23)':
+  '@baseworks/auth@2.4.0(hono@4.13.24)':
     dependencies:
       '@baseworks/cli': 0.2.3
       '@baseworks/core': 0.2.1
       commander: 15.1.0
       jose: 6.2.17
     optionalDependencies:
-      hono: 4.13.23
+      hono: 4.13.24
+
+  '@baseworks/auth@3.0.0(hono@4.13.24)':
+    dependencies:
+      '@baseworks/cli': 0.2.3
+      '@baseworks/core': 0.2.1
+      commander: 15.1.0
+      jose: 6.2.17
+    optionalDependencies:
+      hono: 4.13.24
 
   '@baseworks/cli@0.2.3':
     dependencies:
@@ -2614,11 +2627,11 @@ snapshots:
 
   '@baseworks/core@0.5.1': {}
 
-  '@baseworks/customers@0.8.1(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.23)':
+  '@baseworks/customers@0.8.2(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.24)':
     dependencies:
       '@baseworks/cli': 0.2.3
       '@baseworks/foldbase': 0.2.0
-      '@baseworks/mcp': 0.1.1(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.23)(zod@3.25.76)
+      '@baseworks/mcp': 0.3.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.24)(zod@3.25.76)
       '@baseworks/webhooks': 0.2.0
       commander: 15.1.0
       zod: 3.25.76
@@ -2627,11 +2640,15 @@ snapshots:
     transitivePeerDependencies:
       - hono
 
-  '@baseworks/extensions@0.1.0(hono@4.13.23)':
+  '@baseworks/extensions@0.1.0(hono@4.13.24)':
     dependencies:
-      hono: 4.13.23
+      hono: 4.13.24
 
   '@baseworks/foldbase@0.2.0':
+    dependencies:
+      zod: 3.25.76
+
+  '@baseworks/foldbase@0.3.0':
     dependencies:
       zod: 3.25.76
 
@@ -2642,28 +2659,28 @@ snapshots:
       commander: 15.1.0
       zod: 3.25.76
 
-  '@baseworks/mcp@0.1.1(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.23)(zod@3.25.76)':
+  '@baseworks/mcp@0.3.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.24)(zod@3.25.76)':
     dependencies:
-      '@baseworks/auth': 2.3.0(hono@4.13.23)
+      '@baseworks/auth': 2.4.0(hono@4.13.24)
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
-      hono: 4.13.23
+      hono: 4.13.24
       zod: 3.25.76
 
-  '@baseworks/mcp@0.1.2(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.23)(zod@4.6.7)':
+  '@baseworks/mcp@0.3.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(hono@4.13.24)(zod@4.6.7)':
     dependencies:
-      '@baseworks/auth': 2.3.0(hono@4.13.23)
+      '@baseworks/auth': 2.4.0(hono@4.13.24)
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
-      hono: 4.13.23
+      hono: 4.13.24
       zod: 4.6.7
 
-  '@baseworks/org@2.7.0(hono@4.13.23)':
+  '@baseworks/org@2.10.0(hono@4.13.24)':
     dependencies:
       '@baseworks/cli': 0.2.3
-      '@baseworks/foldbase': 0.2.0
+      '@baseworks/foldbase': 0.3.0
       commander: 15.1.0
       zod: 3.25.76
     optionalDependencies:
-      hono: 4.13.23
+      hono: 4.13.24
 
   '@baseworks/ui@0.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -2916,9 +2933,9 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@hono/node-server@2.1.6(hono@4.13.23)':
+  '@hono/node-server@2.1.11(hono@4.13.24)':
     dependencies:
-      hono: 4.13.23
+      hono: 4.13.24
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -3122,7 +3139,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.6(hono@4.13.23)
+      '@hono/node-server': 2.1.11(hono@4.13.24)
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
@@ -3132,7 +3149,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.3.0
       express-rate-limit: 8.7.4(express@5.3.0)
-      hono: 4.13.23
+      hono: 4.13.24
       jose: 6.2.17
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
@@ -3939,7 +3956,7 @@ snapshots:
 
   he@1.2.0: {}
 
-  hono@4.13.23: {}
+  hono@4.13.24: {}
 
   hookified@1.15.1: {}
 

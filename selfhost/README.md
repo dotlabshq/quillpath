@@ -56,6 +56,14 @@ deal and undo it; `/`, `/pricing`, `/docs/*` and `/healthz` answer through the g
 sign-in, HTTPS with `REALM_NODE_ENV=production`, upgrade and backup/restore commands, and
 MCP OAuth (needs api 0.3.0 or newer).
 
+2026-12-13, same machine: the upgrade from api 0.3.9 with foldbase 0.5.1, iam 0.10.1, auth
+2.6.5, org 0.16.0 and customers 0.9.0, on existing data, to the images above and a local api
+build. `./secrets.sh` again (it adds `ORG_AUTH_SECRET`), then the services one at a time in this
+order: foldbase, iam, auth, org, customers, api. Data was kept; sign-in, the desk, a
+company and a person in the contact directory, an organization key over REST, and MCP OAuth
+(the consent page now asks which agent the connection works as) worked. Not tested: OIDC
+sign-in and HTTPS.
+
 ## Reporting a security issue
 
 See [SECURITY.md](../SECURITY.md): report privately to security@dotlabs.dev, never in a public issue.

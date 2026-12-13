@@ -72,17 +72,20 @@ services:
     restart: unless-stopped
 
   foldbase:
-    image: ghcr.io/dotlabshq/foldbase:0.5.1
+    image: ghcr.io/dotlabshq/foldbase:0.6.1
     environment:
       PORT: "3001"
       DB_URL: "file:/home/nonroot/realm.db"
       FOLDBASE_AUTH: service-jwt
       FOLDBASE_JWT_SECRET: ${FOLDBASE_JWT_SECRET:?run ./secrets.sh}
+      # auth's ES256 service tokens (aud foldbase), through its JWKS (baseworks ADR 0013)
+      FOLDBASE_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      FOLDBASE_JWT_ISSUER: ${QUILLPATH_ORIGIN}
     volumes: ["foldbase-data:/home/nonroot"]
     restart: unless-stopped
 
   auth:
-    image: ghcr.io/dotlabshq/auth-service:2.6.5
+    image: ghcr.io/dotlabshq/auth-service:2.10.0
     platform: linux/amd64 # published for amd64 only; runs emulated on Apple silicon
     environment:
       PORT: "3000"
@@ -105,13 +108,14 @@ services:
       OIDC_POST_LOGOUT_URL: ${QUILLPATH_ORIGIN}
       IAM_SERVICE_URL: http://iam:3000
       ORG_SERVICE_URL: http://org:3000
-      AUTH_SERVICE_CLIENTS: quillpath-api:${QUILLPATH_API_AUTH_SECRET},iam:${IAM_AUTH_SECRET:?run ./secrets.sh},customers:${CUSTOMERS_AUTH_SECRET:?run ./secrets.sh}
+      AUTH_SERVICE_CLIENTS: quillpath-api:${QUILLPATH_API_AUTH_SECRET},iam:${IAM_AUTH_SECRET:?run ./secrets.sh},customers:${CUSTOMERS_AUTH_SECRET:?run ./secrets.sh},org-service:${ORG_AUTH_SECRET:?run ./secrets.sh}
       AUTH_MCP_RESOURCES: ${QUILLPATH_ORIGIN}/v1/mcp
       AUTH_OAUTH_EXCHANGERS: quillpath-api
+      AUTH_SERVICE_AUDIENCES: foldbase=org-service,iam,customers
     restart: unless-stopped
 
   org:
-    image: ghcr.io/dotlabshq/org-service:0.16.0
+    image: ghcr.io/dotlabshq/org-service:0.18.0
     platform: linux/amd64
     depends_on: [foldbase, auth]
     restart: unless-stopped
@@ -125,13 +129,17 @@ services:
       AUTH_ISSUER: ${QUILLPATH_ORIGIN}
       AUTH_AUDIENCE: quillpath
       IAM_SERVICE_URL: http://iam:3000
+      # org's own client at auth, for the directory and agent resolve (iam's /_/agents/of-users)
+      AUTH_URL: http://auth:3000/api
+      ORG_AUTH_CLIENT_SECRET: ${ORG_AUTH_SECRET:?run ./secrets.sh}
       APP_PUBLIC_URL: ${QUILLPATH_ORIGIN}
       REALM_UI_NAME: quillpath
       REALM_UI_HOME_URL: /app
       ORG_APP_REGISTRARS: quillpath:quillpath-api
+      SERVICE_CALLERS: product:quillpath-api
 
   iam:
-    image: ghcr.io/dotlabshq/iam-service:0.10.1
+    image: ghcr.io/dotlabshq/iam-service:0.13.0
     platform: linux/amd64
     depends_on: [foldbase, auth, org]
     restart: unless-stopped
@@ -151,9 +159,10 @@ services:
       ORG_SERVICE_URL: http://org:3000
       AUTH_URL: http://auth:3000/api
       IAM_SERVICE_CLIENT_SECRET: ${IAM_AUTH_SECRET}
+      SERVICE_CALLERS: product:quillpath-api
 
   customers:
-    image: ghcr.io/dotlabshq/customers-service:0.9.0
+    image: ghcr.io/dotlabshq/customers-service:0.10.0
     platform: linux/amd64
     depends_on: [foldbase, auth, org]
     restart: unless-stopped

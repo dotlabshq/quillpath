@@ -13,7 +13,6 @@ import { testApi, type TestApi } from "./testing.ts";
 
 const RESOURCE = "http://localhost/v1/mcp";
 const ISSUER = "http://localhost";
-const REALM_TOKEN = "realm-token-for-the-agent";
 
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "k1", alg: "ES256", use: "sig" };
@@ -27,6 +26,21 @@ function jwt(claims: Record<string, unknown>, key: KeyObject = privateKey): stri
 }
 
 const now = () => Math.floor(Date.now() / 1000);
+// What auth's exchange answers: a realm token for the connection's default agent. Since
+// @baseworks/mcp 0.2.1 the tool context reads the principal and access from it (only parsed
+// there; the api's own authenticator below checks it).
+const REALM_TOKEN = jwt({
+  iss: ISSUER,
+  aud: "quillpath",
+  sub: "agt_claude",
+  kind: "agent",
+  actor: "agent:claude-code@ada",
+  act: { sub: "grant_1" },
+  org_id: "org_dev",
+  access: ["read", "write"],
+  iat: now(),
+  exp: now() + 300,
+});
 const oauthToken = (over: Record<string, unknown> = {}) =>
   jwt({
     iss: ISSUER,
