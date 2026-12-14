@@ -64,6 +64,18 @@ company and a person in the contact directory, an organization key over REST, an
 (the consent page now asks which agent the connection works as) worked. Not tested: OIDC
 sign-in and HTTPS.
 
+2026-12-14, same machine: org, iam and customers without `FOLDBASE_TOKEN` (baseworks ADR 0013
+step 4). Each asks auth for a five-minute foldbase token with its own client secret; auth's log
+shows `service_token` with `audience foldbase` for `org-service`, `iam` and `customers`.
+- Fresh install: `./secrets.sh`, `docker compose up -d --wait`, sign-in, a new organization,
+  a deal, and a person in the contact directory.
+- Upgrade from 0.3.12 on existing data: the new compose and `secrets.sh` (it adds nothing),
+  then `docker compose up -d --wait`. The old people were still listed, a new one was written,
+  and the session stayed signed in.
+No `FOLDBASE_TOKEN is deprecated` lines.
+An older `.env` still has `ORG_`, `IAM_` and `CUSTOMERS_FOLDBASE_TOKEN`: they are unused, so
+delete them or leave them.
+
 ## Reporting a security issue
 
 See [SECURITY.md](../SECURITY.md): report privately to security@dotlabs.dev, never in a public issue.

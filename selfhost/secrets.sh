@@ -17,24 +17,11 @@ put() {
   echo "  + $1"
 }
 rand() { openssl rand -base64 "$1" | tr -d '/+=\n'; }
-b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
-# An HS256 service JWT for foldbase, signed with FOLDBASE_JWT_SECRET, with no expiry.
-svc() {
-  local secret h p s
-  secret="$(grep '^FOLDBASE_JWT_SECRET=' "$f" | cut -d= -f2-)"
-  h="$(printf '{"alg":"HS256","typ":"JWT"}' | b64url)"
-  p="$(printf '{"sub":"%s","type":"service"}' "$1" | b64url)"
-  s="$(printf '%s.%s' "$h" "$p" | openssl dgst -sha256 -hmac "$secret" -binary | b64url)"
-  printf '%s.%s.%s' "$h" "$p" "$s"
-}
-
+# Still read by foldbase 0.6 (HS256 side by side); unused since 0.3.13, goes in a later release.
 put FOLDBASE_JWT_SECRET "$(openssl rand -base64 32 | tr -d '\n')"
 put AUTH_SESSION_SECRET "$(openssl rand -base64 32 | tr -d '\n')"
 put AUTH_SIGNING_KEY "$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 2>/dev/null | openssl base64 -A)"
 put AUTH_DEV_PASSWORD "$(rand 12)"
-put ORG_FOLDBASE_TOKEN "$(svc org-service)"
-put IAM_FOLDBASE_TOKEN "$(svc iam-service)"
-put CUSTOMERS_FOLDBASE_TOKEN "$(svc customers-service)"
 put QUILLPATH_API_AUTH_SECRET "$(rand 32)"
 put IAM_AUTH_SECRET "$(rand 32)"
 put CUSTOMERS_AUTH_SECRET "$(rand 32)"
