@@ -64,11 +64,55 @@ describe("server config", () => {
     expect(() =>
       serverConfig({ NODE_ENV: "production", AUTH_MODE: "dev", QUILLPATH_ALLOW_DEV: "1" }),
     ).toThrow(/refused/);
-    expect(serverConfig({}).apiUrl).toBe("http://localhost:4872");
+    expect(serverConfig({}).apiUrl).toBe("http://api:3000");
+    expect(serverConfig({ AUTH_MODE: "dev" }).apiUrl).toBe("http://localhost:4872");
     expect(serverConfig({ NODE_ENV: "production" }).mode).toBe("realm");
     expect(() => serverConfig({ NODE_ENV: "production", AUTH_MODE: "dev" })).toThrow(/refused/);
     expect(() => serverConfig({ AUTH_MODE: "magic" })).toThrow();
     expect(serverConfig({ API_URL: "http://a.test/" }).apiUrl).toBe("http://a.test");
+  });
+
+  it("realm addresses: explicit first, else the service's name (RFC-0023)", () => {
+    const none = serverConfig({ AUTH_MODE: "realm" });
+    expect(none.apiUrl).toBe("http://api:3000");
+    expect(none.authServiceUrl).toBe("http://auth:3000");
+    expect(none.orgServiceUrl).toBe("http://org:3000");
+    expect(none.customersServiceUrl).toBe("http://customers:3000");
+
+    const given = serverConfig({
+      AUTH_MODE: "realm",
+      API_SERVICE_URL: "http://10.0.0.5:3000/",
+      AUTH_SERVICE_URL: "http://10.0.0.6:3000",
+      ORG_SERVICE_URL: "http://10.0.0.7:3000/",
+      CUSTOMERS_SERVICE_URL: "http://10.0.0.8:3000",
+    });
+    expect(given.apiUrl).toBe("http://10.0.0.5:3000");
+    expect(given.authServiceUrl).toBe("http://10.0.0.6:3000");
+    expect(given.orgServiceUrl).toBe("http://10.0.0.7:3000");
+    expect(given.customersServiceUrl).toBe("http://10.0.0.8:3000");
+    // API_URL wins over the platform's API_SERVICE_URL, as before.
+    expect(
+      serverConfig({ API_URL: "http://a.test", API_SERVICE_URL: "http://b.test" }).apiUrl,
+    ).toBe("http://a.test");
+
+    // Empty: an optional service is off; a required one takes its name.
+    const empty = serverConfig({
+      AUTH_MODE: "realm",
+      CUSTOMERS_SERVICE_URL: "",
+      ORG_SERVICE_URL: " ",
+    });
+    expect(empty.customersServiceUrl).toBeUndefined();
+    expect(empty.orgServiceUrl).toBe("http://org:3000");
+  });
+
+  it("dev mode takes no default service addresses", () => {
+    const d = serverConfig({ AUTH_MODE: "dev" });
+    expect(d.authServiceUrl).toBeUndefined();
+    expect(d.orgServiceUrl).toBeUndefined();
+    expect(d.customersServiceUrl).toBeUndefined();
+    expect(
+      serverConfig({ AUTH_MODE: "dev", ORG_SERVICE_URL: "http://o.test/" }).orgServiceUrl,
+    ).toBe("http://o.test");
   });
 
   it("returnTo is a path on this site only", () => {

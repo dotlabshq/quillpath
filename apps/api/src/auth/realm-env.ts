@@ -7,6 +7,11 @@
 //   QUILLPATH_API_AUTH_SECRET                   the api's auth client secret (a flect secret)
 //   CUSTOMERS_SERVICE_URL                       optional: companies and people live there (decision 73)
 //
+// An unset ORG_, IAM_ or CUSTOMERS_SERVICE_URL falls back to the service's name,
+// http://<name>:3000: Flect resolves a scope's services by their flect.toml key (RFC-0023) and
+// compose by the service name. An explicit address always wins; set but empty turns iam or
+// customers off (org is required and takes its name). Realm mode only.
+//
 // Without the service identity (IAM_SERVICE_URL, AUTH_URL, the secret) bwt_
 // keys are refused with 503 and JWTs still work. Never give the api
 // JWT_SECRET: anyone holding it could mint tokens.
@@ -36,6 +41,28 @@ export interface RealmEnv {
   QUILLPATH_API_AUTH_SECRET?: string | undefined;
   JWT_SECRET?: string | undefined;
   CUSTOMERS_SERVICE_URL?: string | undefined;
+}
+
+/** A service's address: explicit when set, else http://<name>:<port>; empty is off when optional. */
+export function serviceUrl(
+  value: string | undefined,
+  name: string,
+  { optional = false, port = 3000 }: { optional?: boolean; port?: number } = {},
+): string | undefined {
+  if (value === undefined) return `http://${name}:${port}`;
+  const v = value.trim().replace(/\/+$/, "");
+  if (v === "") return optional ? undefined : `http://${name}:${port}`;
+  return v;
+}
+
+/** The realm env with the service addresses resolved (RFC-0023 names as the fallback). */
+export function withServiceDefaults<E extends RealmEnv>(env: E): E & RealmEnv {
+  return {
+    ...env,
+    ORG_SERVICE_URL: serviceUrl(env.ORG_SERVICE_URL, "org"),
+    IAM_SERVICE_URL: serviceUrl(env.IAM_SERVICE_URL, "iam", { optional: true }),
+    CUSTOMERS_SERVICE_URL: serviceUrl(env.CUSTOMERS_SERVICE_URL, "customers", { optional: true }),
+  };
 }
 
 /** org-service's API base from its address: `<ORG_SERVICE_URL>/api`. */
@@ -82,9 +109,10 @@ const ROLES: readonly string[] = ["owner", "admin", "member", "viewer"];
  * Undefined without the service identity.
  */
 export function manifestRegistrar(
-  env: RealmEnv,
+  given: RealmEnv,
   origin: string,
 ): (() => Promise<void>) | undefined {
+  const env = withServiceDefaults(given);
   if (!env.ORG_SERVICE_URL || !env.AUTH_URL || !env.QUILLPATH_API_AUTH_SECRET) return undefined;
   const baseUrl = orgApiBase(env.ORG_SERVICE_URL);
   const token = serviceToken({
@@ -97,7 +125,8 @@ export function manifestRegistrar(
   };
 }
 
-export function realmVerifiersFromEnv(env: RealmEnv): RealmVerifiers {
+export function realmVerifiersFromEnv(given: RealmEnv): RealmVerifiers {
+  const env = withServiceDefaults(given);
   if (env.JWT_SECRET)
     throw new Error("Do not give the api JWT_SECRET (anyone could mint tokens); use AUTH_JWKS_URI");
   if (!env.AUTH_JWKS_URI) throw new Error("AUTH_MODE=realm needs AUTH_JWKS_URI");
@@ -236,11 +265,12 @@ export function realmVerifiersFromEnv(env: RealmEnv): RealmVerifiers {
  * the rest is missing.
  */
 export function mcpOAuthFromEnv(
-  env: RealmEnv & {
+  given: RealmEnv & {
     MCP_PUBLIC_URL?: string | undefined;
     AUTH_ISSUER?: string | undefined;
   },
 ): OAuthMcpConfig | undefined {
+  const env = withServiceDefaults(given);
   if (!env.MCP_PUBLIC_URL) return undefined;
   if (!env.AUTH_ISSUER || !env.AUTH_URL || !env.QUILLPATH_API_AUTH_SECRET)
     throw new Error(

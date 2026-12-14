@@ -10,7 +10,7 @@ import { testApi, type TestApi } from "../testing.ts";
 import { authFromEnv, authModeOf } from "./index.ts";
 import type { OrgRole } from "../principal.ts";
 import { devPermissionSet } from "./dev-permissions.ts";
-import { realmVerifiersFromEnv } from "./realm-env.ts";
+import { realmVerifiersFromEnv, serviceUrl, withServiceDefaults } from "./realm-env.ts";
 import {
   KEY_CACHE_TTL_MS,
   realmAuthenticator,
@@ -388,11 +388,27 @@ describe("auth mode from the environment", () => {
     expect(authFromEnv({ AUTH_MODE: "dev" }).mode).toBe("dev");
   });
 
+  it("service addresses: explicit first, else the service's name (RFC-0023)", () => {
+    expect(serviceUrl(undefined, "org")).toBe("http://org:3000");
+    expect(serviceUrl("http://10.0.0.7:3000/", "org")).toBe("http://10.0.0.7:3000");
+    expect(serviceUrl("", "org")).toBe("http://org:3000");
+    expect(serviceUrl("", "iam", { optional: true })).toBeUndefined();
+    expect(serviceUrl(undefined, "foldbase", { port: 3001 })).toBe("http://foldbase:3001");
+    const env = withServiceDefaults({
+      IAM_SERVICE_URL: "",
+      CUSTOMERS_SERVICE_URL: "http://c.test",
+    });
+    expect(env.ORG_SERVICE_URL).toBe("http://org:3000");
+    expect(env.IAM_SERVICE_URL).toBeUndefined();
+    expect(env.CUSTOMERS_SERVICE_URL).toBe("http://c.test");
+    expect(withServiceDefaults({}).IAM_SERVICE_URL).toBe("http://iam:3000");
+    expect(withServiceDefaults({}).CUSTOMERS_SERVICE_URL).toBe("http://customers:3000");
+  });
+
   it("realm mode needs the realm's addresses and never a shared JWT secret", () => {
     expect(() => realmVerifiersFromEnv({})).toThrow(/AUTH_JWKS_URI/);
-    expect(() => realmVerifiersFromEnv({ AUTH_JWKS_URI: "http://x/jwks" })).toThrow(
-      /ORG_SERVICE_URL/,
-    );
+    // ORG_SERVICE_URL falls back to http://org:3000 (RFC-0023), so the issuer is next.
+    expect(() => realmVerifiersFromEnv({ AUTH_JWKS_URI: "http://x/jwks" })).toThrow(/AUTH_ISSUER/);
     expect(() =>
       realmVerifiersFromEnv({
         AUTH_JWKS_URI: "http://x",
