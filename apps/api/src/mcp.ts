@@ -16,7 +16,7 @@ import type { AppEnv, Principal } from "./principal.ts";
 import { sessionOf } from "./session.ts";
 
 export const MCP_SERVER_NAME = "quillpath";
-export const MCP_SERVER_VERSION = "0.3.14";
+export const MCP_SERVER_VERSION = "0.3.15";
 
 /** Every tool is `quillpath_<operation>`: the realm's `<service>_<verb>` rule (@baseworks/mcp). */
 export const toolName = (operation: string) => `quillpath_${operation}`;

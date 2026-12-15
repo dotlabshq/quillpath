@@ -14,12 +14,12 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@baseworks/auth": "3.0.0",
+    "@baseworks/auth": "3.1.0",
     "@baseworks/core": "0.5.1",
-    "@baseworks/customers": "0.8.3",
+    "@baseworks/customers": "0.8.4",
     "@baseworks/extensions": "0.1.0",
     "@baseworks/iam": "1.11.2",
-    "@baseworks/mcp": "0.3.1",
+    "@baseworks/mcp": "0.3.2",
     "@baseworks/org": "2.10.0",
     "@hono/node-server": "2.1.11",
     "@modelcontextprotocol/sdk": "1.32.2",
