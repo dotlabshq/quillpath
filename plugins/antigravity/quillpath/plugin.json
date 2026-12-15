@@ -1,0 +1,18 @@
+{
+  "name": "quillpath",
+  "displayName": "quillpath",
+  "version": "0.2.0",
+  "description": "Whose turn is it? Work your quillpath CRM deals, notes, meetings, mail, and follow-up suggestions directly from Antigravity.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "dotlabs",
+    "url": "https://quillpath.app"
+  },
+  "homepage": "https://quillpath.app",
+  "repository": "https://github.com/dotlabshq/quillpath",
+  "suggestedPrompts": [
+    "Show my quillpath desk and which deals are waiting on us",
+    "Summarize recent changes and open follow-ups in quillpath",
+    "Create a new deal in quillpath and schedule a kickoff meeting"
+  ]
+}
