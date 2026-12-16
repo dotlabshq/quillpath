@@ -15,8 +15,10 @@ export function exposedPrefix(value: string | undefined): string | undefined {
 
 /** The path the app should route: `path` itself, or `path` with the stripped prefix restored. */
 export function restorePath(path: string, prefix: string | undefined): string {
-  // /healthz is probed directly; /.well-known/* is published at the host root (RFC 9728).
-  if (!prefix || path === "/healthz" || path.startsWith("/.well-known/")) return path;
+  // /healthz is probed directly; /.well-known/* is published at the host root (RFC 9728);
+  // /_/* is for services inside the realm (org-service's admission call), called by name.
+  if (!prefix || path === "/healthz" || path.startsWith("/.well-known/") || path.startsWith("/_/"))
+    return path;
   if (path === prefix || path.startsWith(`${prefix}/`)) return path;
   return path === "/" ? prefix : `${prefix}${path}`;
 }

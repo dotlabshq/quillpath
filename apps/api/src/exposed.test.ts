@@ -21,6 +21,7 @@ describe("exposed prefix", () => {
     expect(restorePath("/v1", "/v1")).toBe("/v1");
     expect(restorePath("/v10/deals", "/v1")).toBe("/v1/v10/deals");
     expect(restorePath("/healthz", "/v1")).toBe("/healthz");
+    expect(restorePath("/_/admission", "/v1")).toBe("/_/admission");
     expect(restorePath("/deals", undefined)).toBe("/deals");
   });
 

@@ -3,7 +3,9 @@
 // below is a no-op. The hosted product adds its own parts this way.
 //
 // The four points, each in one place:
-//   before  runOperation (operations.ts), which REST, MCP and the OAuth tools all pass
+//   before  runOperation (operations.ts), which REST, MCP and the OAuth tools all pass; and
+//           org-service's admission call (admission.ts): invite, add_member, change_role,
+//           create_org, before a seat is taken or an organization is opened
 //   events  core's onCommit (app.ts), after a command's transaction committed
 //   routes  /v1/x, after authentication (app.ts)
 //   menu    the session answer (rest.ts GET /v1/session)
@@ -13,6 +15,7 @@
 //   EXT_<NAME>_<KEY>         an extension's own settings (read by the extension)
 
 import {
+  isExtensionRefusal,
   loadExtensions,
   type BaseContext,
   type Extension,
@@ -32,6 +35,20 @@ import {
 import { forOrg, type Database } from "@quillpath/db";
 import { OPERATIONS } from "./operations.ts";
 import { authorize, type Principal } from "./principal.ts";
+import type { Admission } from "./admission.ts";
+
+/** org-service's admission actions, guards like the operations (admission.ts). */
+export const ADMISSION_ACTIONS = ["invite", "add_member", "change_role", "create_org"] as const;
+export type AdmissionAction = (typeof ADMISSION_ACTIONS)[number];
+
+/** A limit refusal's details, in the 402 body beside `error` and `message` (the family's `limit_reached`). */
+export interface RefusalDetail {
+  key: string;
+  count: number;
+  max: number;
+  plan: string;
+  billing_url: string;
+}
 
 /** What an extension may ask quillpath, read-only. Writes go through the API like anyone's. */
 export interface ExtensionServices {
@@ -50,6 +67,10 @@ export interface ExtensionServices {
    * mails the order confirmation to whoever ordered.
    */
   callerEmail(): Promise<string | undefined>;
+  /** In an admission guard (invite, add_member, change_role, create_org): org-service's question; else null. */
+  admission(): Admission | null;
+  /** A limit refusal's details for the 402 body; then `throw host.refuse("limit_reached", …, { status: 402 })`. */
+  detail(d: RefusalDetail): void;
 }
 
 /** The hooks bound to one request: a fresh base context, as the package asks. */
@@ -66,6 +87,8 @@ interface Extra {
   person: string | null;
   directory: TeammateDirectory | undefined;
   pending?: { operation: string; input: unknown };
+  admission?: Admission;
+  detail?: RefusalDetail;
 }
 const extra = new WeakMap<BaseContext, Extra>();
 
@@ -150,7 +173,7 @@ export async function extensionsFromEnv(
     required: env["APP_EXTENSIONS_REQUIRED"],
     api_version: 1,
     points: {
-      operations: OPERATIONS.map((o) => o.name),
+      operations: [...OPERATIONS.map((o) => o.name), ...ADMISSION_ACTIONS],
       events: [...EVENT_TYPES],
       // `status`: a badge in the app's top bar; its href answers { text, cta?, href? }.
       placements: ["main", "settings", "account", "status"],
@@ -173,6 +196,11 @@ export async function extensionsFromEnv(
         } catch {
           return undefined; // the realm did not answer: the extension carries on without it
         }
+      },
+      admission: () => extra.get(base)?.admission ?? null,
+      detail: (d) => {
+        const x = extra.get(base);
+        if (x) x.detail = d;
       },
     }),
   });
@@ -212,9 +240,14 @@ export function forRequest(
     return { base, before: async () => {}, emit: () => {}, menu: async () => [] };
   return {
     base,
-    before: (operation, input) => {
+    before: async (operation, input) => {
       extra.set(base, { ...own, pending: { operation, input } });
-      return extensions.before(operation, base);
+      try {
+        await extensions.before(operation, base);
+      } catch (err) {
+        withDetail(err, base);
+        throw err;
+      }
     },
     emit: (events) =>
       extensions.emit(
@@ -223,4 +256,36 @@ export function forRequest(
       ),
     menu: () => extensions.menu(base),
   };
+}
+
+/** A refusal carries the details its extension gave (`services.detail`) to the error body. */
+function withDetail(err: unknown, base: BaseContext): void {
+  const d = extra.get(base)?.detail;
+  if (d && isExtensionRefusal(err)) Object.assign(err, { details: d });
+}
+
+/**
+ * org-service's admission question through the extensions' guards. null: admitted (also with no
+ * extension). Otherwise the refusal as org-service reads it: a flat body whose `error` is the code.
+ */
+export async function admissionGuard(
+  extensions: Extensions<ExtensionServices> | undefined,
+  a: Admission,
+): Promise<{ status: 402 | 403 | 409 | 422 | 429 | 503; body: Record<string, unknown> } | null> {
+  if (!extensions || extensions.list().length === 0) return null;
+  const base: BaseContext = {
+    org: { id: a.org_id ?? "" },
+    principal: { kind: "human", actor: `user:${a.actor.user_id}`, actor_id: a.actor.user_id },
+    // org-service has already decided who may do this; only the plan is asked here.
+    can: () => false,
+  };
+  extra.set(base, { workspaceName: undefined, person: null, directory: undefined, admission: a });
+  try {
+    await extensions.before(a.action, base);
+    return null;
+  } catch (err) {
+    if (!isExtensionRefusal(err)) throw err;
+    const d = extra.get(base)?.detail;
+    return { status: err.status, body: { error: err.code, message: err.message, ...(d ?? {}) } };
+  }
 }

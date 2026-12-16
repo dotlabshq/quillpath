@@ -14,12 +14,14 @@
 //   APP_PUBLIC_URL realm: quillpath's public origin, sent with the manifest to org-service
 //   MCP_PUBLIC_URL realm: https://<host>/v1/mcp turns on MCP sign-in through OAuth (decision 85)
 //   APP_EXTENSIONS, APP_EXTENSIONS_REQUIRED  extensions to load (src/extensions.ts); empty: none
+//   ADMISSION_AUDIENCE, ADMISSION_CALLERS   org-service's admission call (src/admission.ts), realm only
 
 import { lookup } from "node:dns/promises";
 import { serve } from "@hono/node-server";
 import { close, connect, migrate } from "@quillpath/db";
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
+import { admissionVerifierFromEnv } from "./admission.ts";
 import { createApp } from "./app.ts";
 import { maskCalendarPath } from "./calendar.ts";
 import { authFromEnv } from "./auth/index.ts";
@@ -104,6 +106,7 @@ root.route(
     auth,
     webhookUrls,
     extensions,
+    admission: mode === "realm" ? admissionVerifierFromEnv(env) : null,
     ...(mcpOAuth ? { mcpOAuth } : {}),
     ...(env["APP_PUBLIC_URL"] ? { publicUrl: env["APP_PUBLIC_URL"] } : {}),
   }),

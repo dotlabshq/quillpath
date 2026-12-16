@@ -67,7 +67,14 @@ export function toErrorResponse(err: unknown): { status: ErrorStatus; body: Erro
   if (isExtensionRefusal(err))
     return {
       status: err.status as ErrorStatus,
-      body: { error: { code: err.code, message: err.message } },
+      body: {
+        error: {
+          code: err.code,
+          message: err.message,
+          // A limit refusal's key, count, max, plan and billing link (extensions.ts `detail`).
+          ...((err as { details?: Record<string, unknown> }).details ?? {}),
+        },
+      },
     };
   return { status: 500, body: errorBody("internal", "Internal error") };
 }

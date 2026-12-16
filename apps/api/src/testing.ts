@@ -1,6 +1,7 @@
 // Test helpers: the app over a migrated temporary database, and a request
 // function that speaks JSON with dev-mode identity headers.
 
+import type { AdmissionVerifier } from "./admission.ts";
 import type { Extension } from "@baseworks/extensions";
 import { extensionsFromEnv, type ExtensionServices } from "./extensions.ts";
 import { openTempDatabase, type TempDatabase } from "@quillpath/db/testing";
@@ -43,6 +44,8 @@ export async function testApi(
     mcpOAuth?: OAuthMcpConfig;
     /** Extension objects to load, as APP_EXTENSIONS would. */
     extensions?: Extension<ExtensionServices>[];
+    /** org-service's admission verifier (admission.ts). */
+    admission?: AdmissionVerifier;
   } = {},
 ): Promise<TestApi> {
   const db = await openTempDatabase();
@@ -55,6 +58,7 @@ export async function testApi(
     auth: options.auth ?? devAuthenticator(),
     ...(options.webhookUrls ? { webhookUrls: options.webhookUrls } : {}),
     ...(options.mcpOAuth ? { mcpOAuth: options.mcpOAuth } : {}),
+    ...(options.admission ? { admission: options.admission } : {}),
   });
   return {
     app,

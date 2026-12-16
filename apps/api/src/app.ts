@@ -10,6 +10,7 @@ import { forOrg, type Database } from "@quillpath/db";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Extensions } from "@baseworks/extensions";
+import { mountAdmission, type AdmissionVerifier } from "./admission.ts";
 import { mountCalendarFeed, mountCalendarSettings } from "./calendar.ts";
 import { errorBody, toErrorResponse } from "./errors.ts";
 import { forRequest, type ExtensionServices } from "./extensions.ts";
@@ -32,6 +33,8 @@ export interface AppOptions {
   mcpOAuth?: OAuthMcpConfig;
   /** quillpath's public origin (APP_PUBLIC_URL), for addresses the api hands out. */
   publicUrl?: string;
+  /** org-service's admission call (admission.ts); none: POST /_/admission answers 404. */
+  admission?: AdmissionVerifier | null;
 }
 
 export function createApp(options: AppOptions): Hono<AppEnv> {
@@ -72,6 +75,8 @@ export function createApp(options: AppOptions): Hono<AppEnv> {
   app.notFound((c) => c.json(errorBody("not_found", "No such route"), 404));
 
   app.get("/healthz", (c) => c.json({ ok: true, service: "quillpath-api" }));
+  // org-service's own token, not a person's: outside /v1 and its authentication.
+  mountAdmission(app, options.extensions, options.admission);
 
   if (options.mcpOAuth) {
     const mcp = oauthMcp(options.mcpOAuth, toolRunner(options.auth, withServices, onError));

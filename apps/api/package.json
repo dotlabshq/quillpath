@@ -26,6 +26,7 @@
     "@quillpath/core": "workspace:*",
     "@quillpath/db": "workspace:*",
     "hono": "4.13.24",
+    "jose": "6.2.17",
     "zod": "4.6.7"
   },
   "devDependencies": {
