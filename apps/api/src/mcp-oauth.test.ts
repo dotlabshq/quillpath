@@ -222,4 +222,37 @@ describe("MCP at /v1/mcp with OAuth", () => {
     }
     expect(exchanges).toEqual([]);
   });
+
+  it("keeps @baseworks/mcp's request limits, and a full deal batch fits in them", async () => {
+    const client = await connect(oauthToken());
+    const deals = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        title: `Deal ${i}`,
+        external: { system: "hubspot", id: `d${i}` },
+      }));
+    const upsert = (n: number) =>
+      client.callTool({
+        name: "quillpath_upsert_deals",
+        arguments: { items: deals(n) },
+      });
+    const full = await upsert(100);
+    expect(full.isError ?? false).toBe(false);
+    const over = await upsert(1001);
+    expect(over.isError).toBe(true);
+    expect(JSON.stringify(over.content)).toContain("at most 1000");
+
+    const post = (body: unknown) =>
+      api.app.request("/v1/mcp", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${oauthToken()}`,
+          "Content-Type": "application/json",
+          Accept: "application/json, text/event-stream",
+        },
+        body: JSON.stringify(body),
+      });
+    const ping = (id: number) => ({ jsonrpc: "2.0", id, method: "ping" });
+    expect((await post({ ...ping(1), params: { pad: "x".repeat(300_000) } })).status).toBe(413);
+    expect((await post(Array.from({ length: 21 }, (_, i) => ping(i)))).status).toBe(413);
+  });
 });

@@ -240,7 +240,7 @@ export const OPERATIONS = [
   write(
     "ingest_message",
     "Ingest a mail message",
-    "Hands quillpath one message from the organization's shared mailbox (headers, addresses, subject, date, text). It is tied to a deal by its thread, a deal tag or the outside person's address. Whose turn it is follows who wrote, for a message newer than the deal's last contact; an older one is only recorded. It is recorded as the mailbox (actor `mail:<you>`), so it never overrides or locks what a person set. The same Message-ID twice changes nothing and answers duplicate: true with commandId null. Only the subject and the first 160 characters of the text are kept, as its summary.",
+    "Hands quillpath one message from the organization's shared mailbox (headers, addresses, subject, date, text). It is tied to a deal by its thread, a deal tag or the outside person's address. Whose turn it is follows who wrote, for a message newer than the deal's last contact; an older one is only recorded. It is recorded as the mailbox (actor `mail:<you>`), so it never overrides or locks what a person set. The same Message-ID twice changes nothing and answers duplicate: true with commandId null. Only the subject and the first 160 characters of the text are kept, as its summary. For a long message send only the start of the text: a request is at most 256 KB.",
     ingestMessageInput,
     (svc, ctx, i, o) => svc.ingestMessage(ctx, i, o),
     { action: "mail.ingest" },
