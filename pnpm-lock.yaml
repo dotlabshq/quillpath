@@ -95,8 +95,8 @@ importers:
   apps/app:
     dependencies:
       '@baseworks/ui':
-        specifier: 0.2.1
-        version: 0.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.3.0
+        version: 0.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@quillpath/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -246,8 +246,8 @@ packages:
       hono:
         optional: true
 
-  '@baseworks/ui@0.2.1':
-    resolution: {integrity: sha512-a30MP6K5UV+9WWjILul4Hq34wyALOi8bCB526dijKhx+rCYrfHqAuHQ27XzcZ9YmGk+aAHpCBF9y7e8E+SxfaA==}
+  '@baseworks/ui@0.3.0':
+    resolution: {integrity: sha512-0fG/HDdP6hT5IUPL3kg/gVFJkggOlbxH8yqG8BBaiOq7sCY9DGb8ahf19ETcCBEGygxW+NnjphKvRjHbFExIQg==}
     peerDependencies:
       react: '>=19'
       react-dom: '>=19'
@@ -2675,7 +2675,7 @@ snapshots:
     optionalDependencies:
       hono: 4.13.26
 
-  '@baseworks/ui@0.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@baseworks/ui@0.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
